@@ -49,7 +49,7 @@ const FORMS={
 };
 const sel=$('form');
 sel.innerHTML=Object.entries(FORMS).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('');
-const hd=(t)=>`<div class="hd"><div><b>${$('farm').value||'اسم المزرعة: ..............................'}</b></div><div>التاريخ: ....../....../............</div></div><h2>${t}</h2>`;
+const hd=(t)=>`<div class="hd"><div><b>${$('farm').value||'اسم المزرعة: ..............................'}</b></div><div>التاريخ: ....../....../............</div></div><h2>${t}</h2><div style="text-align:center;font-size:.8rem;color:#444">للدكتورة هدير أبوشادي</div>`;
 function table(F,n){return `<table><tr>${F.cols.map(c=>`<th>${c}</th>`).join('')}</tr>`+('<tr>'+F.cols.map(()=>'<td></td>').join('')+'</tr>').repeat(n)+'</table>'}
 function card(){
  const fl=a=>'<div class="fl">'+a.map(x=>`<div>${x}:</div>`).join('')+'</div>';
