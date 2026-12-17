@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تصميم مزرعة الأغنام والماعز</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><h1>🐑 حاسبة تصميم مزرعة الأغنام والماعز</h1>
+<p>أدخل إجمالي عدد القطيع وسيُحسب عدد كل فئة عمرية والمساحات المطلوبة</p>
+<nav><a class="on" href="index.html">الحاسبة</a><a href="records.html">نماذج السجلات للطباعة</a></nav></header>
+<main>
+<section class="card noprint"><h2>المدخلات</h2>
+<div class="grid">
+<div><label>النوع</label><select id="species"><option value="sheep">أغنام</option><option value="goat">ماعز</option></select></div>
+<div><label>إجمالي عدد القطيع (رأس)</label><input id="n" type="number" min="1" value="200"></div>
+<div><label>نسبة الذكور إلى الإناث (ذكر لكل ... أنثى)</label><input id="ratio" type="number" min="5" value="50"></div>
+<div><label>معدل المواليد لكل أنثى سنوياً</label><input id="prolif" type="number" step="0.05" min="0.5" value="1.2"></div>
+<div><label>نسبة بقاء المواليد حتى الفطام %</label><input id="surv" type="number" min="50" max="100" value="90"></div>
+<div><label>نسبة الإحلال السنوي من الإناث %</label><input id="repl" type="number" min="0" max="50" value="20"></div>
+<div><label>نسبة بيع/تسويق الصغار قبل عمر سنة %</label><input id="sold" type="number" min="0" max="100" value="50"></div>
+<div><label>مساحة الخدمات والممرات (إضافة %)</label><input id="serv" type="number" min="0" max="100" value="20"></div>
+<div><label>نسبة المساحة المظللة (المسقوفة) من الحظيرة %</label><input id="shade" type="number" min="10" max="100" value="50"></div>
+<div><label>نسبة الإناث في الولادة في وقت واحد %</label><input id="lamb" type="number" min="5" max="100" value="25"></div>
+</div>
+<div class="actions"><button onclick="calc()">احسب</button><button class="alt" onclick="window.print()">طباعة النتيجة</button><button class="alt" onclick="share()">نسخ رابط الحساب</button></div>
+<p class="note">القيم الافتراضية للمساحات من المحاضرة (جدول المساحة المخصصة للرأس). النسب التقديرية أعلاه (الذكور، المواليد، الإحلال، الولادة، نسبة التظليل) افتراضات يمكنك تعديلها حسب نظام مزرعتك.</p></section>
+
+<section id="out" class="card"><h2>النتائج</h2><div id="kpis" class="kpis"></div>
+<h3>تركيب القطيع حسب الأعمار</h3><table id="herd"></table>
+<h3>المساحات والمعالف</h3><table id="space"></table>
+<div id="extra"></div>
+<h3>مخطط المزرعة المقترح (مظلل / مكشوف)</h3><div id="farm"></div>
+<details><summary>تعديل المساحة لكل رأس (م²) وطول المعلف (سم)</summary>
+<div class="grid" id="params"></div></details>
+</section>
+</main>
+<footer>الأرقام تقديرية للتخطيط الأولي، وتُراجع مع مهندس/طبيب بيطري حسب الظروف المحلية.</footer>
+<script src="calc.js"></script></body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نماذج سجلات مزرعة الأغنام والماعز</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.sheet{background:#fff;border:2px solid #222;padding:8mm;margin:0 auto 16px;width:100%;}
+.sheet h2{margin:0;text-align:center;font-size:1.3rem;color:#000}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double #222;padding-bottom:6px;margin-bottom:8px;font-size:.9rem}
+.sheet table th{background:#2e7d32;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:.8rem;border:1px solid #222}
+.sheet table td{border:1px solid #222;height:8.2mm}
+.fl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 12px;margin:8px 0}
+.fl div{border-bottom:1px solid #222;min-height:7mm;font-size:.85rem}
+.sec{background:var(--g2);font-weight:700;padding:2px 8px;margin:10px 0 2px;border-right:4px solid var(--g);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cardp td{height:6.4mm}.cardp .fl div{min-height:6mm}
+.ft{display:flex;justify-content:space-between;margin-top:8px;font-size:.8rem}
+@media print{
+ .sheet{border:1.5px solid #222;margin:0;padding:6mm;break-after:page;max-width:none}
+ .sheet:last-child{break-after:auto}
+ main{margin:0;padding:0;max-width:none}
+}
+</style></head><body>
+<header class="top noprint"><h1>📋 نماذج السجلات للطباعة</h1><p>اختر النموذج، اكتب اسم المزرعة، وحدد عدد الصفوف ثم اطبع (A4)</p>
+<nav><a href="index.html">الحاسبة</a><a class="on" href="records.html">نماذج السجلات للطباعة</a></nav></header>
+<main>
+<section class="card noprint"><div class="grid">
+<div><label>النموذج</label><select id="form"></select></div>
+<div><label>اسم المزرعة / الوحدة</label><input id="farm" placeholder="مثال: مزرعة ..."></div>
+<div><label>عدد الصفوف (للجداول)</label><input id="rows" type="number" min="5" max="60" value="22"></div>
+<div><label>عدد النسخ من البطاقة</label><input id="copies" type="number" min="1" max="50" value="1"></div>
+</div>
+<div class="actions"><button onclick="window.print()">🖨 طباعة</button><button class="alt" onclick="printAll()">طباعة كل النماذج</button></div>
+<p class="note">في نافذة الطباعة: الحجم A4، الهوامش "الافتراضية"، وفعّل "رسومات الخلفية" لظهور ألوان العناوين. الجداول بالعرض (Landscape) والبطاقة بالطول — اختر الاتجاه المناسب.</p></section>
+<div id="paper"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const FORMS={
+ card:{t:'بطاقة الحيوان الفردية',card:true},
+ weight:{t:'سجل الأوزان',cols:['رقم الحيوان','النوع/الجنس','تاريخ الميلاد','وزن الميلاد (كجم)','وزن الفطام','وزن 6 شهور','وزن 9 شهور','وزن 12 شهر','وزن آخر','تاريخ آخر وزن','ملاحظات']},
+ mating:{t:'سجل التلقيح / الخلط',cols:['م','رقم الأنثى','رقم الذكر','تاريخ الخلط/التلقيح','طريقة (طبيعي/تلقيح صناعي)','تاريخ الكشف على الحمل','النتيجة','تاريخ الولادة المتوقع','ملاحظات']},
+ birth:{t:'سجل الولادات',cols:['م','رقم الأم','رقم الأب','تاريخ الولادة','نوع الولادة (فردي/توأم)','رقم المولود','الجنس','وزن الميلاد','حالة الولادة','ترقيم المولود','ملاحظات']},
+ vet:{t:'سجل العلاج البيطري',cols:['م','التاريخ','رقم الحيوان','نوع الحيوان','وصف الحالة / التشخيص','العلاج والجرعة','مدة العلاج','فترة السحب (أيام)','الطبيب/المسؤول','النتيجة']},
+ vacc:{t:'سجل التحصينات والتطهير من الطفيليات',cols:['م','التاريخ','نوع التحصين / الدواء','رقم التشغيلة','المجموعة / الأرقام','العدد','الجرعة','الطريقة','موعد التكرار','القائم بالعمل']},
+ hoof:{t:'سجل التقليم والتغطيس والتجهيز',cols:['م','التاريخ','نوع العملية (تقليم / تغطيس / جز / خصي)','المجموعة / الأرقام','العدد','المحلول / الأداة المستخدمة','ملاحظات','الموعد القادم','القائم بالعمل']},
+ feed:{t:'سجل التغذية اليومي',cols:['التاريخ','المجموعة','العدد','علف مركز (كجم)','دريس / سيلاج (كجم)','أخضر (كجم)','أملاح ومضافات','الإجمالي (كجم)','تكلفة اليوم','ملاحظات']},
+ daily:{t:'السجل اليومي للمزرعة',cols:['التاريخ','عدد القطيع','مواليد','نفوق','حالات مرضية','المياه والعلف (كافٍ/نقص)','العمل المنفَّذ','ملاحظات','توقيع المسؤول']},
+ exit:{t:'سجل المبيعات والنفوق والاستبعاد',cols:['م','التاريخ','رقم الحيوان','النوع/الجنس','العمر','الوزن','سبب الخروج (بيع/نفوق/استبعاد)','المشتري / سبب النفوق','السعر','ملاحظات']},
+ flock:{t:'سجل حصر القطيع الشهري',cols:['الشهر','كباش/تيوس','إناث بالغة','حوالي (3–12 شهر)','رضيعة','الإجمالي','مواليد الشهر','نفوق','مبيعات','مشتريات','الرصيد']}
+};
+const sel=$('form');
+sel.innerHTML=Object.entries(FORMS).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('');
+const hd=(t)=>`<div class="hd"><div><b>${$('farm').value||'اسم المزرعة: ..............................'}</b></div><div>التاريخ: ....../....../............</div></div><h2>${t}</h2>`;
+function table(F,n){return `<table><tr>${F.cols.map(c=>`<th>${c}</th>`).join('')}</tr>`+('<tr>'+F.cols.map(()=>'<td></td>').join('')+'</tr>').repeat(n)+'</table>'}
+function card(){
+ const fl=a=>'<div class="fl">'+a.map(x=>`<div>${x}:</div>`).join('')+'</div>';
+ const mini=(c,n)=>`<table><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>`+('<tr>'+c.map(()=>'<td></td>').join('')+'</tr>').repeat(n)+'</table>';
+ return `<div class="sheet cardp">${hd('بطاقة الحيوان الفردية')}
+ <div class="sec">البيانات الأساسية</div>${fl(['رقم الحيوان','النوع (ضأن/ماعز)','الجنس','السلالة','اللون','تاريخ الميلاد','نوع الميلاد (فردي/توأم)','وزن الميلاد','رقم الأم','رقم الأب','نوع الترقيم (نمرة/وشم)','مكان الترقيم','مصدر الحيوان (مولود بالمزرعة/شراء)','تاريخ الدخول','المجموعة/العنبر','الحالة (نشط/مستبعد)'])}
+ <div class="sec">الأوزان</div>${mini(['التاريخ','العمر','الوزن (كجم)','التغير','ملاحظات'],4)}
+ <div class="sec">التلقيح والولادات</div>${mini(['تاريخ التلقيح','رقم الذكر','تاريخ الولادة','عدد المواليد','أرقام المواليد','ملاحظات'],4)}
+ <div class="sec">التحصينات والعلاج</div>${mini(['التاريخ','التحصين / العلاج','الجرعة','الحالة','موعد التكرار'],5)}
+ <div class="sec">الخروج من القطيع</div>${fl(['التاريخ','السبب (بيع/نفوق/استبعاد)','الوزن','ملاحظات'])}
+ </div>`}
+function build(k,rows){const F=FORMS[k];
+ if(F.card)return Array.from({length:+$('copies').value},card).join('');
+ return `<div class="sheet land">${hd(F.t)}${table(F,rows)}<div class="ft"><span>المسؤول: ....................</span><span>اعتماد: ....................</span></div></div>`}
+function render(){const k=sel.value;$('paper').innerHTML=build(k,+$('rows').value);
+ let s=document.getElementById('pg');if(!s){s=document.createElement('style');s.id='pg';document.head.appendChild(s)}
+ s.textContent=`@media print{@page{size:A4 ${FORMS[k].card?'portrait':'landscape'};margin:8mm}}`}
+function printAll(){$('paper').innerHTML=Object.keys(FORMS).map(k=>build(k,+$('rows').value)).join('');
+ const s=document.getElementById('pg');s.textContent='@media print{@page{size:A4 landscape;margin:8mm}}';window.print();render()}
+['form','farm','rows','copies'].forEach(i=>$(i).addEventListener('input',render));render();
+</script></body></html>
